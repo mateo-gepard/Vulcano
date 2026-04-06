@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAGMA Control — Dual-ESP Volcanic Rover</title>
+    <meta name="description" content="Wireless dual-ESP32 control dashboard for Project MAGMA volcanic rover: 4WD motors, servos, steppers, and fan">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="lava-bg"></canvas>
+
+<div class="app">
+    <!-- ═══ Header ═══ -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 48 48" fill="none">
+                    <path d="M24 4L8 40h32L24 4z" fill="url(#vg)" opacity="0.9"/>
+                    <path d="M24 18c0 0-4 8-4 12a4 4 0 108 0c0-4-4-12-4-12z" fill="#ff6b35" opacity="0.8"/>
+                    <defs><linearGradient id="vg" x1="24" y1="4" x2="24" y2="40">
+                        <stop stop-color="#e63946"/><stop offset="1" stop-color="#ff6b35"/>
+                    </linearGradient></defs>
+                </svg>
+            </div>
+            <div>
+                <div class="logo-text">MAGMA</div>
+                <div class="logo-sub">Dual-ESP Wireless Control v3.0</div>
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="btn btn-calibrate-header" onclick="openWizard()">CALIBRATE</button>
+            <button class="btn btn-stop" onclick="emergencyStop()">ALL STOP</button>
+        </div>
+    </header>
+
+    <!-- ═══ Connection Bar ═══ -->
+    <div class="connection-bar">
+        <div class="conn-block">
+            <div class="conn-label">ESP1 — DRIVE</div>
+            <div class="conn-row">
+                <input type="text" class="conn-input" id="driveHost" placeholder="magma-drive.local or IP" value="magma-drive.local">
+                <div class="status-pill disconnected" id="drivePill">
+                    <div class="status-dot"></div>
+                    <span id="driveStatus">Disconnected</span>
+                </div>
+                <button class="btn btn-connect" id="btnDrive" onclick="connectDrive()">Connect</button>
+            </div>
+        </div>
+        <div class="conn-block">
+            <div class="conn-label">ESP2 — AUX</div>
+            <div class="conn-row">
+                <input type="text" class="conn-input" id="auxHost" placeholder="magma-aux.local or IP" value="magma-aux.local">
+                <div class="status-pill disconnected" id="auxPill">
+                    <div class="status-dot"></div>
+                    <span id="auxStatus">Disconnected</span>
+                </div>
+                <button class="btn btn-connect" id="btnAux" onclick="connectAux()">Connect</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Main Grid ═══ -->
+    <div class="main-grid">
+
+        <!-- ── Motor Controls ── -->
+        <div class="card motor-controls">
+            <div class="card-title">Drive Motors</div>
+
+            <div class="motor-sliders-grid">
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>M1 — FL</span>
+                        <span class="slider-value" id="m1val">0%</span>
+                    </div>
+                    <input type="range" id="m1slider" min="-100" max="100" value="0" oninput="onSlider()">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>M2 — FR</span>
+                        <span class="slider-value" id="m2val">0%</span>
+                    </div>
+                    <input type="range" id="m2slider" min="-100" max="100" value="0" oninput="onSlider()">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>M3 — RL</span>
+                        <span class="slider-value" id="m3val">0%</span>
+                    </div>
+                    <input type="range" id="m3slider" min="-100" max="100" value="0" oninput="onSlider()">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>M4 — RR</span>
+                        <span class="slider-value" id="m4val">0%</span>
+                    </div>
+                    <input type="range" id="m4slider" min="-100" max="100" value="0" oninput="onSlider()">
+                </div>
+            </div>
+
+            <div class="preset-grid">
+                <button class="btn-preset" onclick="preset(-50,50,-50,50)">FWD</button>
+                <button class="btn-preset" onclick="preset(50,-50,50,-50)">REV</button>
+                <button class="btn-preset" onclick="preset(50,50,-50,-50)">SPIN L</button>
+                <button class="btn-preset" onclick="preset(-50,-50,50,50)">SPIN R</button>
+                <button class="btn-preset stop-preset" onclick="preset(0,0,0,0)">STOP</button>
+            </div>
+
+            <div class="rover-svg-wrap">
+                <canvas id="roverCanvas" width="340" height="360"></canvas>
+            </div>
+        </div>
+
+        <!-- ── Wheel Radius Servos ── -->
+        <div class="card servo-controls">
+            <div class="card-title">Wheel Radius</div>
+
+            <div class="servo-config-row">
+                <div class="servo-config-field">
+                    <label>Max Limit (°)</label>
+                    <input type="number" id="servoMaxLimit" value="180" min="1" max="180" step="1" oninput="applyServoMax()">
+                </div>
+                <button class="btn-calibrate" onclick="servoTrueZero()">◎ True Zero (0°)</button>
+                <button class="btn-calibrate btn-center" onclick="servoPreset(90,90,90,90)">⬤ Center (90°)</button>
+            </div>
+
+            <div class="servo-sliders-grid">
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>S1 — FL</span>
+                        <span class="slider-value servo-val" id="s1val">90°</span>
+                    </div>
+                    <input type="range" class="servo-range" id="s1slider" min="0" max="180" value="90" oninput="onServoSlider()">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>S2 — FR</span>
+                        <span class="slider-value servo-val" id="s2val">90°</span>
+                    </div>
+                    <input type="range" class="servo-range" id="s2slider" min="0" max="180" value="90" oninput="onServoSlider()">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>S3 — RL</span>
+                        <span class="slider-value servo-val" id="s3val">90°</span>
+                    </div>
+                    <input type="range" class="servo-range" id="s3slider" min="0" max="180" value="90" oninput="onServoSlider()">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>S4 — RR</span>
+                        <span class="slider-value servo-val" id="s4val">90°</span>
+                    </div>
+                    <input type="range" class="servo-range" id="s4slider" min="0" max="180" value="90" oninput="onServoSlider()">
+                </div>
+            </div>
+
+            <div class="servo-all-row">
+                <label>All Servos</label>
+                <input type="range" class="servo-range" id="sAllSlider" min="0" max="180" value="90" oninput="onAllServoSlider()">
+                <span class="slider-value servo-val" id="sAllVal">90°</span>
+            </div>
+
+            <div class="preset-grid servo-presets">
+                <button class="btn-preset" onclick="servoPreset(0,0,0,0)">⬇ Min</button>
+                <button class="btn-preset" onclick="servoPreset(180,180,180,180)">⬆ Max</button>
+                <button class="btn-preset" onclick="servoPreset(45,45,45,45)">◔ 25%</button>
+                <button class="btn-preset" onclick="servoPreset(135,135,135,135)">◕ 75%</button>
+                <button class="btn-preset stop-preset" onclick="servoPreset(90,90,90,90)">◎ Center</button>
+            </div>
+        </div>
+
+        <!-- ── Telemetry ── -->
+        <div class="card telemetry">
+            <div class="card-title">Drive Telemetry</div>
+            <div class="gauge-row">
+                <div class="gauge-card">
+                    <canvas class="gauge-canvas" id="gauge1" width="100" height="100"></canvas>
+                    <div class="gauge-label">RPM M1</div>
+                    <div class="gauge-value" id="rpm1val">0</div>
+                </div>
+                <div class="gauge-card">
+                    <canvas class="gauge-canvas" id="gauge2" width="100" height="100"></canvas>
+                    <div class="gauge-label">RPM M2</div>
+                    <div class="gauge-value" id="rpm2val">0</div>
+                </div>
+                <div class="gauge-card">
+                    <canvas class="gauge-canvas" id="gauge3" width="100" height="100"></canvas>
+                    <div class="gauge-label">RPM M3</div>
+                    <div class="gauge-value" id="rpm3val">0</div>
+                </div>
+                <div class="gauge-card">
+                    <canvas class="gauge-canvas" id="gauge4" width="100" height="100"></canvas>
+                    <div class="gauge-label">RPM M4</div>
+                    <div class="gauge-value" id="rpm4val">0</div>
+                </div>
+            </div>
+            <div class="stat-grid">
+                <div class="stat-row"><span class="stat-label">Enc 1</span><span class="stat-value" id="pos1val">0</span></div>
+                <div class="stat-row"><span class="stat-label">Enc 2</span><span class="stat-value" id="pos2val">0</span></div>
+                <div class="stat-row"><span class="stat-label">Enc 3</span><span class="stat-value" id="pos3val">0</span></div>
+                <div class="stat-row"><span class="stat-label">Enc 4</span><span class="stat-value" id="pos4val">0</span></div>
+                <div class="stat-row"><span class="stat-label">PWM 1</span><span class="stat-value" id="pwm1val">0</span></div>
+                <div class="stat-row"><span class="stat-label">PWM 2</span><span class="stat-value" id="pwm2val">0</span></div>
+                <div class="stat-row"><span class="stat-label">PWM 3</span><span class="stat-value" id="pwm3val">0</span></div>
+                <div class="stat-row"><span class="stat-label">PWM 4</span><span class="stat-value" id="pwm4val">0</span></div>
+                <div class="stat-row"><span class="stat-label">PID</span><span class="stat-value" id="pidval">NO</span></div>
+                <div class="stat-row"><span class="stat-label">Uptime</span><span class="stat-value" id="uptimeval">—</span></div>
+            </div>
+        </div>
+
+        <!-- ── Fan + Stepper Controls ── -->
+        <div class="card aux-controls">
+            <div class="card-title">Auxiliary — Fan &amp; Steppers</div>
+
+            <!-- Fan -->
+            <div class="aux-section">
+                <div class="aux-section-title">FAN SPEED</div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Noctua Fan</span>
+                        <span class="slider-value fan-val" id="fanVal">0%</span>
+                    </div>
+                    <input type="range" class="fan-range" id="fanSlider" min="0" max="100" value="0" oninput="onFanSlider()">
+                </div>
+                <div class="preset-grid fan-presets">
+                    <button class="btn-preset" onclick="fanPreset(0)">OFF</button>
+                    <button class="btn-preset" onclick="fanPreset(25)">25%</button>
+                    <button class="btn-preset" onclick="fanPreset(50)">50%</button>
+                    <button class="btn-preset" onclick="fanPreset(75)">75%</button>
+                    <button class="btn-preset" onclick="fanPreset(100)">MAX</button>
+                </div>
+                <div class="stat-row aux-stat"><span class="stat-label">Fan</span><span class="stat-value fan-val" id="fanPctVal">0%</span></div>
+            </div>
+
+            <!-- Bell Mechanism (sensor bell on rails) -->
+            <div class="aux-section">
+                <div class="aux-section-title">SENSOR BELL</div>
+
+                <div class="stepper-config-row">
+                    <div class="servo-config-field">
+                        <label>Speed (steps/s)</label>
+                        <input type="number" id="bellSpeedInput" value="800" min="100" max="4000" step="100">
+                    </div>
+                    <button class="btn-calibrate" onclick="bellSpeed()">Apply</button>
+                    <button class="btn-calibrate" onclick="bellHome()">Home</button>
+                    <button class="btn-calibrate btn-center" onclick="bellZero()">Set Zero</button>
+                </div>
+
+                <div class="bell-section">
+                    <div class="stepper-label">BELL POSITION</div>
+                    <div class="bell-position-display" id="bellPosDisplay">0</div>
+
+                    <div class="bell-btn-row">
+                        <button class="btn-bell" onclick="bellMove(-2048)">RAISE FULL</button>
+                        <button class="btn-bell" onclick="bellMove(-512)">RAISE</button>
+                        <button class="btn-bell" onclick="bellMove(512)">LOWER</button>
+                        <button class="btn-bell" onclick="bellMove(2048)">LOWER FULL</button>
+                    </div>
+
+                    <div class="stepper-goto-row">
+                        <div class="servo-config-field">
+                            <label>Go To Position</label>
+                            <input type="number" id="bellGotoInput" value="0" step="512">
+                        </div>
+                        <button class="btn-calibrate" onclick="bellGoto()">GO</button>
+                    </div>
+                </div>
+
+                <div class="stat-row aux-stat"><span class="stat-label">Target</span><span class="stat-value" id="bellTgtVal">0</span></div>
+                <div class="stat-row aux-stat"><span class="stat-label">S1 raw</span><span class="stat-value" id="st1posVal" style="font-size:0.7rem">0</span></div>
+                <div class="stat-row aux-stat"><span class="stat-label">S2 raw</span><span class="stat-value" id="st2posVal" style="font-size:0.7rem">0</span></div>
+                <div class="stat-row aux-stat"><span class="stat-label">Status</span><span class="stat-value" id="bellMovingVal" style="color:rgba(255,255,255,0.3)">IDLE</span></div>
+            </div>
+        </div>
+
+        <!-- ── IMU + Stabilization ── -->
+        <div class="card imu-controls">
+            <div class="card-title">IMU — Active Stabilization</div>
+
+            <div class="aux-section">
+                <div class="aux-section-title">ORIENTATION</div>
+                <div class="imu-angles-grid">
+                    <div class="imu-angle-block">
+                        <div class="imu-angle-label">ROLL</div>
+                        <div class="imu-angle-value" id="imuRollVal">0.0°</div>
+                    </div>
+                    <div class="imu-angle-block">
+                        <div class="imu-angle-label">PITCH</div>
+                        <div class="imu-angle-value" id="imuPitchVal">0.0°</div>
+                    </div>
+                </div>
+                <div class="stat-row aux-stat"><span class="stat-label">IMU</span><span class="stat-value" id="imuStatusVal" style="color:rgba(255,255,255,0.3)">—</span></div>
+            </div>
+
+            <div class="aux-section">
+                <div class="aux-section-title">STABILIZATION</div>
+                <div class="stab-toggle-row">
+                    <button class="btn-bell" id="stabToggleBtn" onclick="toggleStabilization()">OFF</button>
+                </div>
+
+                <!-- 2-Step Precision Calibration -->
+                <div class="imu-cal-section">
+                    <div class="imu-cal-title">PRECISION CALIBRATION</div>
+                    <div class="imu-cal-status" id="imuCalStatus">Ready — place rover flat on its wheels</div>
+                    <div class="imu-cal-steps">
+                        <button class="btn-cal-step" id="calStep1Btn" onclick="imuCalStep(1)">
+                            <span class="cal-step-num">①</span>
+                            <span class="cal-step-text">FLAT (wheels down)</span>
+                            <span class="cal-step-check" id="calStep1Check"></span>
+                        </button>
+                        <div class="cal-arrow">→</div>
+                        <button class="btn-cal-step disabled" id="calStep2Btn" onclick="imuCalStep(2)" disabled>
+                            <span class="cal-step-num">②</span>
+                            <span class="cal-step-text">FLIPPED (upside-down)</span>
+                            <span class="cal-step-check" id="calStep2Check"></span>
+                        </button>
+                    </div>
+                    <button class="btn-calibrate" onclick="imuCalQuick()" style="margin-top:8px;font-size:0.65rem;opacity:0.6">⚡ Quick Cal (single-position)</button>
+                </div>
+
+                <div class="stepper-config-row" style="margin-top:10px">
+                    <div class="servo-config-field">
+                        <label>Roll Gain</label>
+                        <input type="number" id="stabRollGain" value="1.0" min="0.1" max="5.0" step="0.1">
+                    </div>
+                    <div class="servo-config-field">
+                        <label>Pitch Gain</label>
+                        <input type="number" id="stabPitchGain" value="1.0" min="0.1" max="5.0" step="0.1">
+                    </div>
+                    <button class="btn-calibrate" onclick="applyStabGain()">Apply</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Thermal Camera + Temperature ── -->
+        <div class="card thermal-controls">
+            <div class="card-title">Environmental Sensors</div>
+
+            <div class="aux-section">
+                <div class="aux-section-title">AMBIENT TEMPERATURE</div>
+                <div class="temp-display">
+                    <span class="temp-value" id="ambientTempVal">—</span>
+                    <span class="temp-unit">°C</span>
+                </div>
+                <div class="stat-row aux-stat"><span class="stat-label">DS18B20</span><span class="stat-value" id="ds18b20Status" style="color:rgba(255,255,255,0.3)">—</span></div>
+            </div>
+
+            <div class="aux-section">
+                <div class="aux-section-title">THERMAL CAMERA (16x12)</div>
+                <div class="thermal-canvas-wrap">
+                    <canvas id="thermalCanvas" width="160" height="120"></canvas>
+                </div>
+                <div class="thermal-stats-row">
+                    <div class="thermal-stat"><span class="thermal-stat-label">Min</span><span id="thermMinVal">—</span></div>
+                    <div class="thermal-stat"><span class="thermal-stat-label">Avg</span><span id="thermAvgVal">—</span></div>
+                    <div class="thermal-stat"><span class="thermal-stat-label">Max</span><span id="thermMaxVal">—</span></div>
+                </div>
+                <div class="stat-row aux-stat"><span class="stat-label">MLX90641</span><span class="stat-value" id="mlxStatus" style="color:rgba(255,255,255,0.3)">—</span></div>
+            </div>
+        </div>
+
+        <!-- ── Live Graphs ── -->
+        <div class="card graphs">
+            <div class="card-title">Live Graphs</div>
+            <div class="graph-container">
+                <div class="graph-wrap">
+                    <div class="graph-label">RPM — All Motors</div>
+                    <canvas id="graphRPM" height="140"></canvas>
+                </div>
+                <div class="graph-wrap">
+                    <div class="graph-label">PWM — All Motors</div>
+                    <canvas id="graphPWM" height="140"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Right Bottom (PID + Console) ── -->
+        <div class="right-bottom">
+            <div class="card">
+                <div class="card-title">PID Tuner</div>
+                <div class="pid-row">
+                    <div class="pid-field"><label>Kp</label><input type="number" id="pidKp" value="1.0" step="0.1"></div>
+                    <div class="pid-field"><label>Ki</label><input type="number" id="pidKi" value="0.2" step="0.05"></div>
+                    <div class="pid-field"><label>Kd</label><input type="number" id="pidKd" value="0.05" step="0.01"></div>
+                </div>
+                <button class="btn-apply" onclick="applyPID()">Apply PID Gains</button>
+            </div>
+
+            <div class="card" style="flex:1; display:flex; flex-direction:column;">
+                <div class="card-title">Console</div>
+                <div class="console-wrap" id="consoleLog"></div>
+
+                <button class="wiring-toggle" onclick="toggleWiring()">📋 Wiring Reference</button>
+                <div class="wiring-content" id="wiringContent">
+                    <table class="wiring-table">
+                        <tr><th colspan="3">ESP1 — Drive Controller</th></tr>
+                        <tr><td>M1 PWM/DIR</td><td>GPIO 25 / 26</td><td>DRV #1</td></tr>
+                        <tr><td>M2 PWM/DIR</td><td>GPIO 27 / 14</td><td>DRV #1</td></tr>
+                        <tr><td>M3 PWM/DIR</td><td>GPIO 18 / 5</td><td>DRV #2</td></tr>
+                        <tr><td>M4 PWM/DIR</td><td>GPIO 17 / 16</td><td>DRV #2</td></tr>
+                        <tr><td>Servos</td><td>13, 12, 4, 2</td><td>S1-S4</td></tr>
+                        <tr><th colspan="3">ESP2 — Aux Controller</th></tr>
+                        <tr><td>Stepper 1</td><td>GPIO 32,33,25,26</td><td>IN1-4</td></tr>
+                        <tr><td>Stepper 2</td><td>GPIO 27,14,13,4</td><td>IN1-4</td></tr>
+                        <tr><td>Fan PWM</td><td>GPIO 12</td><td>DRV8833</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+<script src="wizard.js"></script>
+</body>
+</html>
