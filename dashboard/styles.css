@@ -1520,7 +1520,7 @@ input[type="range"].servo-range::-webkit-slider-thumb:hover {
     letter-spacing: 0;
 }
 
-.wiz-motor-progress {
+.wiz-motor-progress, .wiz-progress-text {
     text-align: center;
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.6rem;
@@ -1538,7 +1538,11 @@ input[type="range"].servo-range::-webkit-slider-thumb:hover {
 .wiz-servo-cal-row {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    padding: 8px 10px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.04);
 }
 
 .wiz-servo-cal-label {
@@ -1546,7 +1550,13 @@ input[type="range"].servo-range::-webkit-slider-thumb:hover {
     font-size: 0.6rem;
     font-weight: 600;
     color: var(--cool-blue);
-    min-width: 70px;
+    min-width: 48px;
+}
+
+.wiz-servo-cal-pos {
+    color: rgba(255,255,255,0.3);
+    font-size: 0.5rem;
+    margin-left: 4px;
 }
 
 .wiz-servo-slider {
@@ -1575,18 +1585,71 @@ input[type="range"].servo-range::-webkit-slider-thumb:hover {
     font-size: 0.75rem;
     font-weight: 600;
     color: var(--cool-blue);
-    min-width: 30px;
+    min-width: 36px;
     text-align: right;
 }
 
-/* IMU readout */
-.wiz-imu-readout {
+.wiz-servo-range-info {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55rem;
+    color: rgba(6,214,160,0.5);
+    min-width: 60px;
+    text-align: right;
+}
+
+.wiz-adj-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: rgba(76,201,240,0.06);
+    border: 1px solid rgba(76,201,240,0.15);
+    color: var(--cool-blue);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex-shrink: 0;
+}
+
+.wiz-adj-btn:hover {
+    background: rgba(76,201,240,0.15);
+    border-color: rgba(76,201,240,0.4);
+}
+
+/* IMU */
+.wiz-imu-readout, .wiz-imu-live {
     display: flex;
-    gap: 24px;
+    gap: 20px;
     justify-content: center;
     margin-bottom: 16px;
+}
+
+.wiz-imu-live {
+    padding: 12px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.04);
+    margin-bottom: 18px;
+}
+
+.wiz-imu-live-item {
+    text-align: center;
+    flex: 1;
+}
+
+.wiz-imu-live-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.45rem;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.3);
+    margin-bottom: 4px;
+}
+
+.wiz-imu-live-val {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 1rem;
+    font-size: 1.1rem;
+    font-weight: 700;
     color: #06d6a0;
 }
 
@@ -1598,12 +1661,516 @@ input[type="range"].servo-range::-webkit-slider-thumb:hover {
     line-height: 2;
 }
 
-.wiz-imu-result strong {
+.wiz-imu-result strong { color: #06d6a0; }
+
+.wiz-imu-phase {
+    text-align: center;
+    padding: 16px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+    border: 1px solid rgba(76,201,240,0.08);
+    margin-bottom: 16px;
+}
+
+.wiz-imu-phase-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--cool-blue);
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+}
+
+.wiz-imu-phase-desc {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 14px;
+}
+
+.wiz-imu-btn {
+    font-size: 0.65rem !important;
+    padding: 12px 24px !important;
+    background: rgba(6,214,160,0.08) !important;
+    border-color: rgba(6,214,160,0.3) !important;
+    color: #06d6a0 !important;
+}
+
+.wiz-imu-btn:hover {
+    background: rgba(6,214,160,0.18) !important;
+    box-shadow: 0 0 15px rgba(6,214,160,0.15) !important;
+}
+
+.wiz-imu-warning {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 14px;
+    background: rgba(230,57,70,0.06);
+    border: 1px solid rgba(230,57,70,0.2);
+    border-radius: 8px;
+    margin-bottom: 16px;
+    color: rgba(255,255,255,0.6);
+    font-size: 0.75rem;
+}
+
+.wiz-imu-warning-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.wiz-imu-results {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.wiz-imu-result-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.5);
+}
+
+.wiz-imu-result-row strong { color: #06d6a0; }
+
+.wiz-imu-precision {
+    margin-top: 16px;
+    padding: 14px;
+    background: rgba(76,201,240,0.03);
+    border: 1px solid rgba(76,201,240,0.1);
+    border-radius: 10px;
+}
+
+.wiz-imu-precision-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.5rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: rgba(76,201,240,0.5);
+    margin-bottom: 4px;
+}
+
+.wiz-imu-precision-desc {
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.3);
+    margin-bottom: 10px;
+}
+
+.wiz-imu-precision-status {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.3);
+    margin-top: 8px;
+}
+
+/* ── Welcome Screen ── */
+.wiz-welcome {
+    text-align: center;
+    padding: 8px 0;
+}
+
+.wiz-welcome-icon {
+    font-size: 3rem;
+    margin-bottom: 8px;
+}
+
+.wiz-welcome-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, #ff6b35, #e63946);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+}
+
+.wiz-welcome-sub {
+    color: rgba(255,255,255,0.5);
+    font-size: 0.8rem;
+    margin-bottom: 20px;
+}
+
+.wiz-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.wiz-check-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.6);
+}
+
+.wiz-check-item.ok {
+    background: rgba(6,214,160,0.06);
+    border: 1px solid rgba(6,214,160,0.15);
+}
+
+.wiz-check-item.fail {
+    background: rgba(230,57,70,0.06);
+    border: 1px solid rgba(230,57,70,0.15);
+}
+
+.wiz-check-item.info {
+    background: rgba(76,201,240,0.04);
+    border: 1px solid rgba(76,201,240,0.08);
+}
+
+.wiz-check-icon {
+    font-size: 0.9rem;
+    flex-shrink: 0;
+    width: 20px;
+    text-align: center;
+}
+
+.wiz-check-item.ok .wiz-check-icon { color: #06d6a0; }
+.wiz-check-item.fail .wiz-check-icon { color: #ef476f; }
+.wiz-check-item.info .wiz-check-icon { color: var(--cool-blue); }
+
+.wiz-steps-preview {
+    text-align: left;
+    padding: 14px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.04);
+}
+
+.wiz-steps-preview-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.5rem;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.3);
+    margin-bottom: 12px;
+}
+
+.wiz-steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.wiz-step-preview-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.wiz-sp-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    width: 28px;
+    text-align: center;
+}
+
+.wiz-sp-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.wiz-sp-desc {
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.35);
+}
+
+.wiz-existing-cal {
+    margin-top: 16px;
+    padding: 10px 14px;
+    background: rgba(255,183,3,0.05);
+    border: 1px solid rgba(255,183,3,0.15);
+    border-radius: 8px;
+    font-size: 0.7rem;
+    color: rgba(255,183,3,0.7);
+    text-align: left;
+}
+
+.wiz-reset-btn {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 12px;
+    background: rgba(230,57,70,0.08);
+    border: 1px solid rgba(230,57,70,0.25);
+    border-radius: 4px;
+    color: var(--lava-red);
+    font-size: 0.6rem;
+    cursor: pointer;
+}
+
+/* ── Rover Diagram ── */
+.wiz-rover-diagram {
+    display: flex;
+    justify-content: center;
+    margin: 16px 0;
+}
+
+.wiz-rover-body {
+    position: relative;
+    width: 220px;
+    height: 200px;
+    background: rgba(15,17,35,0.8);
+    border: 1px solid rgba(255,107,53,0.2);
+    border-radius: 16px;
+}
+
+.wiz-rover-front-arrow {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.5rem;
+    letter-spacing: 2px;
+    color: rgba(255,107,53,0.4);
+}
+
+.wiz-rover-wheel {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.03);
+    border: 2px solid rgba(255,255,255,0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.25s;
+}
+
+.wiz-rover-wheel:hover:not(.assigned) {
+    background: rgba(76,201,240,0.1);
+    border-color: rgba(76,201,240,0.4);
+    box-shadow: 0 0 15px rgba(76,201,240,0.15);
+    transform: scale(1.05);
+}
+
+.wiz-rover-wheel.assigned {
+    background: rgba(6,214,160,0.08);
+    border-color: rgba(6,214,160,0.35);
+    cursor: default;
+}
+
+.wiz-rover-wheel.current {
+    background: rgba(76,201,240,0.15);
+    border-color: var(--cool-blue);
+    box-shadow: 0 0 20px rgba(76,201,240,0.2);
+}
+
+.wiz-pos-FL { top: 20px; left: -10px; }
+.wiz-pos-FR { top: 20px; right: -10px; }
+.wiz-pos-RL { bottom: 20px; left: -10px; }
+.wiz-pos-RR { bottom: 20px; right: -10px; }
+
+.wiz-rw-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.wiz-rw-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55rem;
+    color: rgba(255,255,255,0.3);
+    margin-top: 2px;
+}
+
+.wiz-rover-wheel.assigned .wiz-rw-sub {
     color: #06d6a0;
 }
+
+/* ── Motor/Servo Tab Nav ── */
+.wiz-motor-nav {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-top: 14px;
+}
+
+.wiz-motor-tab {
+    padding: 6px 14px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.4);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.55rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.wiz-motor-tab:hover {
+    background: rgba(76,201,240,0.08);
+    border-color: rgba(76,201,240,0.2);
+}
+
+.wiz-motor-tab.active {
+    background: rgba(76,201,240,0.12);
+    border-color: rgba(76,201,240,0.3);
+    color: var(--cool-blue);
+}
+
+.wiz-motor-tab.done {
+    background: rgba(6,214,160,0.06);
+    border-color: rgba(6,214,160,0.2);
+    color: #06d6a0;
+}
+
+/* ── Direction Selector ── */
+.wiz-dir-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.wiz-dir-btn {
+    padding: 20px;
+    background: rgba(255,255,255,0.02);
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: center;
+}
+
+.wiz-dir-btn:hover {
+    background: rgba(76,201,240,0.06);
+    border-color: rgba(76,201,240,0.2);
+}
+
+.wiz-dir-btn.selected {
+    background: rgba(6,214,160,0.08);
+    border-color: rgba(6,214,160,0.4);
+}
+
+.wiz-dir-icon {
+    font-size: 1.5rem;
+    margin-bottom: 6px;
+}
+
+.wiz-dir-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 2px;
+}
+
+.wiz-dir-btn.selected .wiz-dir-label { color: #06d6a0; }
+
+.wiz-dir-sub {
+    font-size: 0.55rem;
+    font-weight: 400;
+    color: rgba(255,255,255,0.25);
+    margin-top: 6px;
+    letter-spacing: 0;
+}
+
+/* ── Spin Button ── */
+.wiz-spin-btn {
+    background: rgba(6,214,160,0.08) !important;
+    border-color: rgba(6,214,160,0.3) !important;
+    color: #06d6a0 !important;
+}
+
+.wiz-spin-btn:hover {
+    background: rgba(6,214,160,0.18) !important;
+    box-shadow: 0 0 15px rgba(6,214,160,0.15) !important;
+}
+
+/* ── Summary ── */
+.wiz-summary {
+    padding: 4px 0;
+}
+
+.wiz-summary-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: var(--magma-orange);
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.wiz-summary-section {
+    margin-bottom: 16px;
+}
+
+.wiz-summary-section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.5rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--cool-blue);
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(76,201,240,0.1);
+}
+
+.wiz-summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+}
+
+.wiz-summary-table th {
+    text-align: left;
+    padding: 4px 8px;
+    font-size: 0.5rem;
+    font-family: 'Orbitron', monospace;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,0.25);
+    font-weight: 600;
+}
+
+.wiz-summary-table td {
+    padding: 5px 8px;
+    color: rgba(255,255,255,0.5);
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+
+.wiz-sum-pos { color: var(--cool-blue); font-weight: 600; }
+.wiz-sum-norm { color: #06d6a0; }
+.wiz-sum-inv { color: #ffb703; }
+.wiz-sum-range { color: rgba(6,214,160,0.6); }
+
+.wiz-summary-note {
+    margin-top: 16px;
+    padding: 12px;
+    background: rgba(6,214,160,0.04);
+    border: 1px solid rgba(6,214,160,0.12);
+    border-radius: 8px;
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+}
+
+.wiz-summary-note strong { color: #06d6a0; }
 
 /* ── Scrollbar ── */
 ::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(255,107,53,0.2); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(255,107,53,0.4); }
+
